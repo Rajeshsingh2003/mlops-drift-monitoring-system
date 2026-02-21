@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MLOps Voice Assistant</title>
+</head>
+<body>
+    <h2>AI MLOps Monitoring Assistant</h2>
+
+    <button onclick="startListening()">🎤 Talk</button>
+    <p id="output"></p>
+
+<script>
+function startListening() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+
+    recognition.onresult = function(event) {
+        const userMessage = event.results[0][0].transcript;
+        document.getElementById("output").innerText = "You: " + userMessage;
+
+        fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: userMessage })
+        })
+        .then(res => res.json())
+        .then(data => {
+            const response = data.response;
+            document.getElementById("output").innerText += "\nAssistant: " + response;
+
+            const speech = new SpeechSynthesisUtterance(response);
+            speechSynthesis.speak(speech);
+        });
+    };
+
+    recognition.start();
+}
+</script>
+
+</body>
+</html>
